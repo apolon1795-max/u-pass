@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>U-PASS | Привилегии для своих</title>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #080B12; 
+            --surface: rgba(255, 255, 255, 0.03);
+            --neon-green: #00FF66; 
+            --accent-blue: #00E1FF; 
+            --vip-gold: #FFD700;
+            --party-pink: #FF00FF; 
+            --text-main: #FFFFFF;
+            --text-muted: #A0AEC0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 10% 40%, rgba(0, 255, 102, 0.05), transparent 30%),
+                radial-gradient(circle at 90% 20%, rgba(0, 225, 255, 0.05), transparent 30%);
+        }
+
+        h1, h2, h3 {
+            font-family: 'Unbounded', sans-serif;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 50px 20px;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 60px 0 50px;
+        }
+        .hero h1 {
+            font-size: 3.5rem;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+        .hero span.neon {
+            background: linear-gradient(90deg, var(--neon-green), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 650px;
+            margin: 0 auto 40px;
+            line-height: 1.6;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background: var(--surface);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--text-muted);
+            padding: 16px 32px;
+            border-radius: 100px;
+            font-family: 'Unbounded', sans-serif;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+        .tab-btn:hover {
+            border-color: rgba(255,255,255,0.3);
+            color: var(--text-main);
+        }
+        .tab-btn.active {
+            background: rgba(0, 255, 102, 0.1);
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            box-shadow: 0 0 20px rgba(0, 255, 102, 0.2);
+        }
+
+        .bento-grid {
+            display: none;
+            gap: 20px;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        .bento-grid.active {
+            display: grid;
+        }
+
+        @media (min-width: 900px) {
+            #b2c { grid-template-columns: repeat(2, 1fr); }
+            #b2b { grid-template-columns: repeat(3, 1fr); }
+            #vip { grid-template-columns: repeat(3, 1fr); }
+        }
+        @media (max-width: 899px) {
+            .bento-grid { grid-template-columns: 1fr; }
+        }
+
+        .bento-card {
+            background-size: cover;
+            background-position: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .bento-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(8, 11, 18, 0.85); 
+            z-index: 1;
+            transition: background 0.4s ease;
+        }
+        
+        .bento-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .bento-card:hover::after {
+            background: rgba(8, 11, 18, 0.65); 
+        }
+
+        .bento-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 4px;
+            background: var(--neon-green);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 3;
+        }
+        .bento-card:hover::before {
+            opacity: 1;
+        }
+
+        .card-gold::before { background: var(--accent-blue); }
+        .card-vip { border-color: rgba(255, 215, 0, 0.3); }
+        .card-vip::before { background: var(--vip-gold); opacity: 1; }
+        .card-party::before { background: var(--party-pink); opacity: 1; }
+
+        .bento-card > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .bento-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.8);
+        }
+        .bento-card p {
+            color: var(--text-muted);
+            line-height: 1.5;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+            flex-grow: 1;
+        }
+
+        .details {
+            display: none;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .bento-card.expanded .details {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .details ul {
+            list-style: none;
+        }
+        .details ul li {
+            margin-bottom: 12px;
+            color: #fff;
+            display: flex;
+            align-items: flex-start;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+        .details ul li::before {
+            content: '✔';
+            color: var(--neon-green);
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .expand-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: var(--neon-green);
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-block;
+            align-self: flex-start;
+            transition: all 0.2s;
+        }
+        .bento-card:hover .expand-btn {
+            background: rgba(0,255,102,0.1);
+        }
+
+        .cta-container {
+            margin-top: 80px;
+            background: linear-gradient(145deg, rgba(255,255,255,0.05), rgba(0,0,0,0.2));
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 24px;
+            padding: 50px 30px;
+            text-align: center;
+            backdrop-filter: blur(20px);
+        }
+        .cta-container h2 {
+            font-size: 2rem;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        .cta-container p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        .cta-highlight {
+            color: var(--neon-green);
+            font-weight: bold;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 900px) {
+            .hero h1 { font-size: 2.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <section class="hero">
+        <h1>Экосистема <span class="neon">U-PASS</span></h1>
+        <p>Закрытый клуб для арендаторов наших объектов. Мы объединили спорт, отдых и работу в одну простую систему.</p>
+    </section>
+
+    <!-- Переключатель Уровней -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab('b2c')">Сотрудникам</button>
+        <button class="tab-btn" onclick="openTab('b2b')">Компаниям и HR</button>
+        <button class="tab-btn" style="border-color: var(--vip-gold); color: var(--vip-gold);" onclick="openTab('vip')">Руководителям</button>
+    </div>
+
+    <!-- БЛОК: Для сотрудников -->
+    <div id="b2c" class="bento-grid active">
+        <!-- Спорт -->
+        <div class="bento-card" style="background-image: url('https://images.unsplash.com/photo-1622228383856-11f26f2129eb?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Падел-корты 🎾</h3>
+            <p>Особые условия на самый модный спорт в городе. Играйте до работы или в обед.</p>
+            <button class="expand-btn">Посмотреть условия</button>
+            <div class="details">
+                <ul>
+                    <li>Скидка 30% на аренду корта в будние дни (с 08:00 до 16:00)</li>
+                    <li>Субботние тренировки для новичков всего за 500 рублей</li>
+                    <li>Бесплатная аренда ракеток при первом посещении</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Вечеринки -->
+        <div class="bento-card card-party" style="background-image: url('https://images.unsplash.com/photo-1514525253161-7a46d19cd819?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Ночные Падел-Тусовки 🪩</h3>
+            <p>Спорт, неон, диджей и новые знакомства. Вечерний формат отдыха вместо похода в бар.</p>
+            <button class="expand-btn" style="color:var(--party-pink)">Посмотреть условия</button>
+            <div class="details">
+                <ul style="--neon-green: var(--party-pink);">
+                    <li>Закрытые вечеринки раз в месяц только для резидентов</li>
+                    <li>Постоянная смена партнеров на корте (лучший нетворкинг)</li>
+                    <li>Неформальная обстановка: музыка, напитки и зона отдыха</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Отдых -->
+        <div class="bento-card" style="background-image: url('https://images.unsplash.com/photo-1542718610-a1d656d1884c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Отдых на природе 🌲</h3>
+            <p>Тишина и комфорт на базе отдыха «Костоваты» для вас и вашей семьи.</p>
+            <button class="expand-btn">Посмотреть условия</button>
+            <div class="details">
+                <ul>
+                    <li>Скидка на аренду домиков с понедельника по четверг</li>
+                    <li>Бесплатный поздний выезд в воскресенье вечером</li>
+                    <li>Подарочный час бани при заезде</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Скидки в БЦ -->
+        <div class="bento-card" style="background-image: url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Скидки у соседей ☕</h3>
+            <p>Экономьте на привычных вещах, просто работая в нашем здании.</p>
+            <button class="expand-btn">Посмотреть условия</button>
+            <div class="details">
+                <ul>
+                    <li>Скидки в кофейнях и столовых на территории объекта</li>
+                    <li>Скидки в барбершопе и других сервисах для резидентов</li>
+                    <li>Доступ на пятничные настольные игры в холле</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- БЛОК: Для Компаний (HR) -->
+    <div id="b2b" class="bento-grid">
+        <div class="bento-card card-gold" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Умный счет на отдых 💰</h3>
+            <p>Вы выделяете бюджет на отдел, а мы его удваиваем. Пусть сотрудники решают сами.</p>
+            <button class="expand-btn" style="color:var(--accent-blue)">Как это работает?</button>
+            <div class="details">
+                <ul>
+                    <li>Компания кладет на счет 50 000 рублей</li>
+                    <li>Мы зачисляем вам 100 000 бонусных баллов</li>
+                    <li>Сотрудники сами тратят баллы на аренду кортов или базу отдыха</li>
+                </ul>
+            </div>
+        </div>
+        <div class="bento-card card-gold" style="background-image: url('https://images.unsplash.com/photo-1472289065668-ce650ac443d2?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Корпоратив под ключ 🚌</h3>
+            <p>Собрание, работа и отдых — всё в одном месте без лишней суеты.</p>
+            <button class="expand-btn" style="color:var(--accent-blue)">Что входит?</button>
+            <div class="details">
+                <ul>
+                    <li>Увезем вашу команду на автобусе прямо от офиса</li>
+                    <li>Предоставим зал для общения с интернетом и экраном</li>
+                    <li>Вечером организуем баню, шашлыки и неформальное общение</li>
+                </ul>
+            </div>
+        </div>
+        <div class="bento-card card-gold" style="background-image: url('https://images.unsplash.com/photo-1526676037777-05a232554f77?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Спортивная Лига 🏆</h3>
+            <p>Выставите команду от вашей компании на турнир по паделу.</p>
+            <button class="expand-btn" style="color:var(--accent-blue)">Подробнее</button>
+            <div class="details">
+                <ul>
+                    <li>Ваши сотрудники играют против других компаний-резидентов</li>
+                    <li>Отличный способ сплотить коллектив и снять стресс</li>
+                    <li>Крутой повод для фото в соцсетях вашей компании</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- БЛОК: Для Руководителей (VIP) -->
+    <div id="vip" class="bento-grid">
+        <div class="bento-card card-vip" style="background-image: url('https://images.unsplash.com/photo-1512428559087-560fa5ceab42?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Особый сервис 📱</h3>
+            <p>Доступ к инфраструктуре без ожидания и очередей.</p>
+            <button class="expand-btn" style="color:var(--vip-gold)">Привилегии</button>
+            <div class="details">
+                <ul>
+                    <li>Прямой номер телефона администратора падел-кортов</li>
+                    <li>Возможность забронировать корт "день-в-день"</li>
+                    <li>Лучшие домики на базе отдыха бронируются для вас первыми</li>
+                </ul>
+            </div>
+        </div>
+        <div class="bento-card card-vip" style="background-image: url('https://images.unsplash.com/photo-1556761175-4b46a572b786?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Закрытый клуб 🥃</h3>
+            <p>Деловые связи с владельцами других крупных бизнесов нашего города.</p>
+            <button class="expand-btn" style="color:var(--vip-gold)">Мероприятия</button>
+            <div class="details">
+                <ul>
+                    <li>Деловые ужины с владельцем объектов Григорием Ушаковым</li>
+                    <li>Общение с директорами других компаний</li>
+                    <li>Закрытые мероприятия и дегустации</li>
+                </ul>
+            </div>
+        </div>
+        <div class="bento-card card-vip" style="background-image: url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80');" onclick="toggleCard(this)">
+            <h3>Первые в новых проектах 🏗️</h3>
+            <p>Узнавайте о новых площадях до того, как они появятся в открытой рекламе.</p>
+            <button class="expand-btn" style="color:var(--vip-gold)">Возможности</button>
+            <div class="details">
+                <ul>
+                    <li>Исторические здания в Сарапуле</li>
+                    <li>Новые коммерческие площади на Центральной Площади</li>
+                    <li>Специальные арендные ставки для "своих"</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Блок Заявки (CTA) -->
+    <div class="cta-container">
+        <h2>Показалось интересным?</h2>
+        <p>Если вам нравится эта идея, просто передайте <span class="cta-highlight">управляющему вашей территории</span> о вашем желании участвовать.</p>
+        <p style="margin-top: 15px; color: #fff;">Мы сами свяжемся с вами, всё расскажем и настроим доступ для вашей компании!</p>
+    </div>
+</div>
+
+<script>
+    function openTab(tabId) {
+        document.querySelectorAll('.bento-grid').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        event.target.classList.add('active');
+    }
+
+    function toggleCard(card) {
+        if(card.classList.contains('expanded')) {
+            card.classList.remove('expanded');
+            card.querySelector('.expand-btn').innerText = card.querySelector('.expand-btn').dataset.originalText || 'Посмотреть условия';
+        } else {
+            document.querySelectorAll('.bento-card').forEach(el => {
+                el.classList.remove('expanded');
+                if(el.querySelector('.expand-btn')) {
+                    el.querySelector('.expand-btn').innerText = el.querySelector('.expand-btn').dataset.originalText || 'Посмотреть условия';
+                }
+            });
+            
+            let btn = card.querySelector('.expand-btn');
+            if(!btn.dataset.originalText) {
+                btn.dataset.originalText = btn.innerText;
+            }
+            
+            card.classList.add('expanded');
+            btn.innerText = 'Свернуть ✖';
+        }
+    }
+</script>
+
+</body>
+</html>
